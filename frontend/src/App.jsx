@@ -935,7 +935,7 @@ function AppContent() {
         {/* Gifting Route */}
         <Route
           path="/gifting"
-          element={<Gifting onNavigate={handleNavigate} onLoginClick={() => setShowLogin(true)} cartCount={cartCount} />}
+          element={<Gifting onNavigate={handleNavigate} onLoginClick={() => setShowLogin(true)} cartCount={cartCount} products={products} />}
         />
 
         {/* My Orders Route */}

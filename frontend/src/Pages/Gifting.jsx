@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Navbar from '../Navbar/navbar';
 import Footer from '../Footer/Footer';
 import useSEO from '../utils/useSEO';
@@ -33,9 +33,10 @@ const EMPTY_FORM = {
   deliveryDate: '',
   message: '',
   occasion: '',
+  selectedProducts: [], // { id, name, price, img, qty }
 };
 
-export default function Gifting({ onNavigate, onLoginClick, cartCount }) {
+export default function Gifting({ onNavigate, onLoginClick, cartCount, products: productsProp }) {
   useSEO({
     title: 'Skincare Gift Sets | Corporate & Personal Gifting | Aloweda',
     description: 'Send Aloweda skincare as a gift. Personalised gift sets for birthdays, anniversaries, and corporate events. Natural, science-based skincare products.',
@@ -45,6 +46,58 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount }) {
   const [errors, setErrors]     = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [productSearch, setProductSearch] = useState('');
+
+  // Filter available products for gift selection
+  const availableProducts = useMemo(() => {
+    const all = productsProp || [];
+    if (!productSearch.trim()) return all;
+    const q = productSearch.toLowerCase();
+    return all.filter(p =>
+      (p.name || '').toLowerCase().includes(q) ||
+      (p.category || '').toLowerCase().includes(q)
+    );
+  }, [productsProp, productSearch]);
+
+  // Add product to selection
+  const addProduct = (product) => {
+    setForm(f => {
+      const existing = f.selectedProducts.find(p => p.id === product.id);
+      if (existing) {
+        return { ...f, selectedProducts: f.selectedProducts.map(p =>
+          p.id === product.id ? { ...p, qty: p.qty + 1 } : p
+        )};
+      }
+      return { ...f, selectedProducts: [...f.selectedProducts, {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        img: product.images?.[0] || product.img || '',
+        qty: 1,
+      }]};
+    });
+  };
+
+  // Update quantity
+  const updateQty = (id, delta) => {
+    setForm(f => ({
+      ...f,
+      selectedProducts: f.selectedProducts
+        .map(p => p.id === id ? { ...p, qty: Math.max(1, p.qty + delta) } : p)
+        .filter(p => p.qty > 0),
+    }));
+  };
+
+  // Remove product
+  const removeProduct = (id) => {
+    setForm(f => ({ ...f, selectedProducts: f.selectedProducts.filter(p => p.id !== id) }));
+  };
+
+  // Gift total
+  const giftTotal = form.selectedProducts.reduce((sum, p) => {
+    const price = parseFloat((p.price || '0').toString().replace(/[^0-9.]/g, '')) || 0;
+    return sum + price * p.qty;
+  }, 0);
 
   const set = (field, value) => {
     setForm((f) => ({ ...f, [field]: value }));
@@ -92,6 +145,10 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount }) {
         `RECIPIENT:\nName: ${form.recipientName}\nPhone: ${form.recipientPhone || 'Not provided'}\nDelivery Date: ${form.deliveryDate || 'Not specified'}\n\n` +
         `BUNDLE SIZE: ${form.bundleSize}\n` +
         `SKIN CONCERNS: ${form.skinConcerns.join(', ') || 'None specified'}\n\n` +
+        `SELECTED PRODUCTS:\n${form.selectedProducts.length > 0
+          ? form.selectedProducts.map(p => `- ${p.name} x${p.qty} @ ${p.price}`).join('\n')
+          : 'No specific products selected'}\n` +
+        `GIFT TOTAL: ₹${giftTotal.toLocaleString()}\n\n` +
         `PERSONAL MESSAGE:\n${form.message || 'None'}`
       );
       await fetch('https://api.web3forms.com/submit', { method: 'POST', body: w3 });
@@ -256,10 +313,95 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount }) {
               </div>
             </fieldset>
 
+            {/* ─ Product Selection ─ */}
+            <fieldset className="gf-fieldset">
+              <legend className="gf-legend">Select Products (optional)</legend>
+              <p className="gf-field-hint">Search and add specific products you'd like in the gift.</p>
+
+              {/* Search bar */}
+              <input
+                className="gf-input"
+                type="text"
+                placeholder="Search products by name or category…"
+                value={productSearch}
+                onChange={e => setProductSearch(e.target.value)}
+                style={{ marginBottom: 12 }}
+              />
+
+              {/* Product grid */}
+              {availableProducts.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, marginBottom: 16, maxHeight: 320, overflowY: 'auto', padding: 4 }}>
+                  {availableProducts.slice(0, 20).map(p => {
+                    const isSelected = form.selectedProducts.some(s => s.id === p.id);
+                    return (
+                      <div
+                        key={p.id}
+                        onClick={() => addProduct(p)}
+                        style={{
+                          border: isSelected ? '2px solid #1f4d3d' : '1px solid #e5e7eb',
+                          borderRadius: 8,
+                          padding: 8,
+                          cursor: 'pointer',
+                          background: isSelected ? '#f0fdf4' : '#fff',
+                          transition: 'all 0.2s',
+                          position: 'relative',
+                        }}
+                      >
+                        {isSelected && (
+                          <span style={{ position: 'absolute', top: 4, right: 6, fontSize: 14, color: '#1f4d3d', fontWeight: 700 }}>✓</span>
+                        )}
+                        {(p.images?.[0] || p.img) && (
+                          <img
+                            src={p.images?.[0] || p.img}
+                            alt={p.name}
+                            style={{ width: '100%', height: 90, objectFit: 'contain', borderRadius: 4, marginBottom: 6 }}
+                            onError={e => { e.target.style.display = 'none'; }}
+                          />
+                        )}
+                        <p style={{ fontSize: 11, fontWeight: 600, color: '#1f2937', margin: 0, lineHeight: 1.3 }}>
+                          {p.name?.length > 50 ? p.name.slice(0, 50) + '…' : p.name}
+                        </p>
+                        <p style={{ fontSize: 12, color: '#1f4d3d', fontWeight: 700, marginTop: 4 }}>{p.price}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Selected products list */}
+              {form.selectedProducts.length > 0 && (
+                <div style={{ background: '#f8fffe', border: '1px solid #6ee7b7', borderRadius: 8, padding: 12 }}>
+                  <p style={{ fontWeight: 700, fontSize: 13, color: '#065f46', marginBottom: 10 }}>
+                    🛍️ Selected Products ({form.selectedProducts.length})
+                  </p>
+                  {form.selectedProducts.map(p => (
+                    <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, padding: '6px 0', borderBottom: '1px solid #d1fae5' }}>
+                      {p.img && (
+                        <img src={p.img} alt={p.name} style={{ width: 40, height: 40, objectFit: 'contain', borderRadius: 4, flexShrink: 0 }} onError={e => { e.target.style.display = 'none'; }} />
+                      )}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p style={{ fontSize: 12, fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</p>
+                        <p style={{ fontSize: 11, color: '#1f4d3d', margin: 0 }}>{p.price}</p>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                        <button type="button" onClick={() => updateQty(p.id, -1)} style={{ width: 24, height: 24, border: '1px solid #d1d5db', borderRadius: 4, background: '#fff', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>−</button>
+                        <span style={{ fontSize: 13, fontWeight: 700, minWidth: 20, textAlign: 'center' }}>{p.qty}</span>
+                        <button type="button" onClick={() => updateQty(p.id, 1)} style={{ width: 24, height: 24, border: '1px solid #d1d5db', borderRadius: 4, background: '#fff', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
+                        <button type="button" onClick={() => removeProduct(p.id)} style={{ width: 24, height: 24, border: 'none', borderRadius: 4, background: '#fef2f2', color: '#ef4444', cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
+                      </div>
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontWeight: 700, fontSize: 14, color: '#1f4d3d' }}>
+                    <span>Estimated Total</span>
+                    <span>₹{giftTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                  </div>
+                </div>
+              )}
+            </fieldset>
+
             {/* ─ Skin Concerns ─ */}
             <fieldset className="gf-fieldset">
-              <legend className="gf-legend">Skin Concerns (optional)</legend>
-              <p className="gf-field-hint">Helps us recommend the right products.</p>
+              <legend className="gf-legend">Skin Concerns (optional)</legend>              <p className="gf-field-hint">Helps us recommend the right products.</p>
               <div className="gf-tags">
                 {SKIN_CONCERNS.map((concern) => (
                   <button key={concern} type="button"
