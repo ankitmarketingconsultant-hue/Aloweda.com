@@ -161,7 +161,7 @@ export default function Consultation({ onNavigate, onLoginClick, cartCount }) {
               // W3Forms — notify ajay@aloweda.com about consultation booking
               try {
                 const w3 = new FormData();
-                w3.append('access_key', 'w3f-cnmtjvjtsg');
+                w3.append('access_key', '77373879-b176-40a3-9a48-044db1356c39');
                 w3.append('subject', `New Consultation Booking — ${customerName} — ₹${CONSULTATION_FEE}`);
                 w3.append('name', customerName.trim());
                 w3.append('email', customerEmail.trim());

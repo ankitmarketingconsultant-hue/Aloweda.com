@@ -336,7 +336,7 @@ export default function Cart({ cart = [], onNavigate, onUpdateQuantity, onRemove
           // W3Forms — notify ajay@aloweda.com
           try {
             const w3 = new FormData()
-            w3.append('access_key', 'w3f-cnmtjvjtsg')
+            w3.append('access_key', '77373879-b176-40a3-9a48-044db1356c39')
             w3.append('subject', `New Order #${data.orderId} — ₹${total} (COD)`)
             w3.append('name', checkoutForm.name)
             w3.append('email', checkoutForm.email || 'guest@aloweda.com')
@@ -433,7 +433,7 @@ export default function Cart({ cart = [], onNavigate, onUpdateQuantity, onRemove
               // W3Forms — notify ajay@aloweda.com
               try {
                 const w3 = new FormData()
-                w3.append('access_key', 'w3f-cnmtjvjtsg')
+                w3.append('access_key', '77373879-b176-40a3-9a48-044db1356c39')
                 w3.append('subject', `New Order #${orderId} — ₹${total} (Online Payment)`)
                 w3.append('name', checkoutForm.name)
                 w3.append('email', checkoutForm.email || 'guest@aloweda.com')
