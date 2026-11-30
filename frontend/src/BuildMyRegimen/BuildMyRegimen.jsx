@@ -107,6 +107,32 @@ export default function BuildMyRegimen({ onNavigate, onLoginClick, cartCount, on
   const handleSubmit = async () => {
     setShowResults(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+
+    // Notify via W3Forms — aloweda1@gmail.com
+    try {
+      const c = formData.consultation || {};
+      const payload = {
+        access_key: 'w3f_71a559958310c0c54c6e8de352afd5730a9ba12899d75839',
+        subject: `New Regimen Builder Submission from ${c.name || 'User'} — Aloweda`,
+        name:    c.name  || 'Unknown',
+        email:   c.email || '',
+        message:
+          `BUILD MY REGIMEN\n\n` +
+          `Name: ${c.name || ''}\nEmail: ${c.email || ''}\nPhone: ${c.phone || ''}\n\n` +
+          `Bundle: ${formData.bundle || ''}\n` +
+          `Skin Type: ${formData.skinType || ''}\n` +
+          `Skin Concerns: ${(formData.skinConcerns || []).join(', ')}\n` +
+          `Hair Care: ${formData.hairCare || 'None'}\n` +
+          `Lip Care: ${formData.lipCare || 'None'}\n` +
+          `Tattoo Care: ${formData.tattooCare || 'None'}`,
+        botcheck: '',
+      };
+      await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch (_) {}
   }
 
   const canProceed = () => {

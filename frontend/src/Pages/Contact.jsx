@@ -42,7 +42,7 @@ export default function Contact({ onNavigate, onLoginClick, cartCount }) {
         botcheck: '',
       };
 
-      const res = await fetch('https://api.w3forms.com/submit', {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(payload),
