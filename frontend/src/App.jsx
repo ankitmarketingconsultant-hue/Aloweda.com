@@ -213,6 +213,7 @@ import WrinklesandLinesCream6 from './assets/WrinklesandLinesCream6.jpg'
 import WrinklesandLinesCream7 from './assets/WrinklesandLinesCream7.jpg'
 import SuperGlowSerumDetail from './ProductDetailsImages/SuperGlowSerum.png'
 import PigmentControlSerumDetail from './ProductDetailsImages/PigmentControlSerum.png'
+import PigmentControlSerumSet from './assets/PigmentControlSerumSet.png'
 import PigmentSerum1Detail from './ProductDetailsImages/PigmentSerum1.png'
 import PigmentSerum2Detail from './ProductDetailsImages/PigmentSerum2.png'
 import PigmentSerum3Detail from './ProductDetailsImages/PigmentSerum3.png'
@@ -340,8 +341,8 @@ const ALL_PRODUCTS = [
   },
   { 
     id: 9, 
-    img: PigmentControlSerumDetail, 
-    images: [PigmentControlSerumDetail, PigmentSerum1Detail, PigmentSerum2Detail, PigmentSerum3Detail, PigmentSerum4Detail, PigmentSerum5Detail, PigmentComplex1, PigmentComplex2, PigmentComplex3, PigmentComplex4, PigmentComplex5, PigmentComplex6], 
+    img: PigmentControlSerumSet, 
+    images: [PigmentControlSerumSet, PigmentControlSerumDetail, PigmentSerum1Detail, PigmentSerum2Detail, PigmentSerum3Detail, PigmentSerum4Detail, PigmentSerum5Detail, PigmentComplex1, PigmentComplex2, PigmentComplex3, PigmentComplex4, PigmentComplex5, PigmentComplex6], 
     name: 'Alpha Arbutin 2%, Aloe Vera Extract, Ceramides & Kojic Acid 1%: Pigment Control Serum 30 ml', 
     category: 'Serum', 
     keywords: 'alpha arbutin aloe vera ceramides kojic acid pigment control dark spots fades melasma blackheads blemishes clear skin brightening 45 days', 
