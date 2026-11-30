@@ -134,6 +134,14 @@ const AdminDashboard = () => {
           </Link>
 
           <Link 
+            to="/admin/gifting" 
+            className={`nav-item ${isActive('/admin/gifting') ? 'active' : ''}`}
+          >
+            <span className="nav-icon">🎁</span>
+            {isSidebarOpen && <span className="nav-label">Gift Enquiries</span>}
+          </Link>
+
+          <Link 
             to="/admin/coupons" 
             className={`nav-item ${isActive('/admin/coupons') ? 'active' : ''}`}
           >

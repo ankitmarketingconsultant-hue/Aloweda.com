@@ -71,6 +71,7 @@ const AddProduct          = lazy(() => import('./Admin/AddProduct'))
 const VisualEditor        = lazy(() => import('./Admin/VisualEditor'))
 const UsersManagement     = lazy(() => import('./Admin/UsersManagement'))
 const MarketingAnalytics  = lazy(() => import('./Admin/MarketingAnalytics'))
+const GiftEnquiries       = lazy(() => import('./Admin/GiftEnquiries'))
 const CouponManagement    = lazy(() => import('./Admin/CouponManagement'))
 
 // Minimal full-page loader shown while lazy chunks download
@@ -978,6 +979,7 @@ function AppContent() {
           <Route path="orders" element={<OrdersManagement />} />
           <Route path="users" element={<UsersManagement />} />
           <Route path="marketing" element={<MarketingAnalytics />} />
+          <Route path="gifting" element={<GiftEnquiries />} />
           <Route path="coupons" element={<CouponManagement />} />
           <Route path="visual-editor" element={<VisualEditor />} />
         </Route>

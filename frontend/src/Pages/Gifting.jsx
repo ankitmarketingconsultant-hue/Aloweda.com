@@ -132,28 +132,28 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
 
     setSubmitting(true);
 
-    // W3Forms — notify ajay@aloweda.com
     try {
-      const w3 = new FormData();
-      w3.append('access_key', 'w3f_71a559958310c0c54c6e8de352afd5730a9ba12899d75839');
-      w3.append('subject', `New Gift Enquiry from ${form.senderName} — ${form.bundleSize}`);
-      w3.append('name', form.senderName);
-      w3.append('email', form.senderEmail);
-      w3.append('message',
-        `GIFT ENQUIRY\n\n` +
-        `SENDER:\nName: ${form.senderName}\nEmail: ${form.senderEmail}\nPhone: ${form.senderPhone}\nOccasion: ${form.occasion || 'Not specified'}\n\n` +
-        `RECIPIENT:\nName: ${form.recipientName}\nPhone: ${form.recipientPhone || 'Not provided'}\nDelivery Date: ${form.deliveryDate || 'Not specified'}\n\n` +
-        `BUNDLE SIZE: ${form.bundleSize}\n` +
-        `SKIN CONCERNS: ${form.skinConcerns.join(', ') || 'None specified'}\n\n` +
-        `SELECTED PRODUCTS:\n${form.selectedProducts.length > 0
-          ? form.selectedProducts.map(p => `- ${p.name} x${p.qty} @ ${p.price}`).join('\n')
-          : 'No specific products selected'}\n` +
-        `GIFT TOTAL: ₹${giftTotal.toLocaleString()}\n\n` +
-        `PERSONAL MESSAGE:\n${form.message || 'None'}`
-      );
-      await fetch('https://api.web3forms.com/submit', { method: 'POST', body: w3 });
-    } catch (w3Err) {
-      console.log('W3Forms notify failed (non-critical):', w3Err);
+      // Save to backend DB
+      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      await fetch(`${API_URL}/api/gifting`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          senderName:       form.senderName,
+          senderEmail:      form.senderEmail,
+          senderPhone:      form.senderPhone,
+          occasion:         form.occasion,
+          recipientName:    form.recipientName,
+          recipientPhone:   form.recipientPhone,
+          deliveryDate:     form.deliveryDate,
+          bundleSize:       form.bundleSize,
+          selectedProducts: form.selectedProducts,
+          skinConcerns:     form.skinConcerns,
+          message:          form.message,
+        }),
+      });
+    } catch (err) {
+      console.warn('Backend save failed (non-critical):', err.message);
     }
 
     setSubmitting(false);

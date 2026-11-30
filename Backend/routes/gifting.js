@@ -1,0 +1,102 @@
+const express = require('express');
+const router  = express.Router();
+const auth    = require('../middleware/auth');
+const admin   = require('../middleware/admin');
+const GiftEnquiry = require('../models/GiftEnquiry');
+const nodemailer  = require('nodemailer');
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+});
+
+// POST /api/gifting  — public, save enquiry + notify admin
+router.post('/', async (req, res) => {
+  try {
+    const {
+      senderName, senderEmail, senderPhone, occasion,
+      recipientName, recipientPhone, deliveryDate,
+      bundleSize, selectedProducts, skinConcerns, message,
+    } = req.body;
+
+    if (!senderName || !senderEmail || !senderPhone || !recipientName || !bundleSize) {
+      return res.status(400).json({ success: false, message: 'Required fields missing' });
+    }
+
+    const enquiry = await GiftEnquiry.create({
+      senderName, senderEmail, senderPhone, occasion: occasion || '',
+      recipientName, recipientPhone: recipientPhone || '',
+      deliveryDate: deliveryDate || '',
+      bundleSize, selectedProducts: selectedProducts || [],
+      skinConcerns: skinConcerns || [], message: message || '',
+    });
+
+    // Email to admin
+    const productsText = (selectedProducts || []).length > 0
+      ? selectedProducts.map(p => `• ${p.name} ×${p.qty} @ ${p.price}`).join('\n')
+      : 'No specific products selected';
+
+    try {
+      await transporter.sendMail({
+        from: `"Aloweda Gifting" <${process.env.EMAIL_USER}>`,
+        to: process.env.EMAIL_USER,
+        subject: `🎁 New Gift Enquiry from ${senderName} — ${bundleSize}`,
+        text:
+          `GIFT ENQUIRY\n\n` +
+          `SENDER: ${senderName} | ${senderEmail} | ${senderPhone}\n` +
+          `Occasion: ${occasion || 'Not specified'}\n\n` +
+          `RECIPIENT: ${recipientName} | ${recipientPhone || 'N/A'}\n` +
+          `Delivery Date: ${deliveryDate || 'Not specified'}\n\n` +
+          `BUNDLE SIZE: ${bundleSize}\n` +
+          `SKIN CONCERNS: ${(skinConcerns || []).join(', ') || 'None'}\n\n` +
+          `SELECTED PRODUCTS:\n${productsText}\n\n` +
+          `MESSAGE: ${message || 'None'}\n\n` +
+          `View in admin: https://aloweda.com/admin/gifting`,
+      });
+    } catch (mailErr) {
+      console.warn('Gift enquiry email failed (non-critical):', mailErr.message);
+    }
+
+    res.status(201).json({ success: true, message: 'Gift enquiry submitted successfully', id: enquiry._id });
+  } catch (err) {
+    console.error('Gift enquiry error:', err);
+    res.status(500).json({ success: false, message: 'Failed to submit enquiry' });
+  }
+});
+
+// GET /api/gifting — admin only, list all enquiries
+router.get('/', auth, admin, async (req, res) => {
+  try {
+    const enquiries = await GiftEnquiry.find().sort({ createdAt: -1 });
+    res.json({ success: true, enquiries });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// PUT /api/gifting/:id/status — admin update status/note
+router.put('/:id/status', auth, admin, async (req, res) => {
+  try {
+    const { status, adminNote } = req.body;
+    const update = {};
+    if (status)    update.status    = status;
+    if (adminNote !== undefined) update.adminNote = adminNote;
+    const enquiry = await GiftEnquiry.findByIdAndUpdate(req.params.id, update, { new: true });
+    if (!enquiry) return res.status(404).json({ success: false, message: 'Not found' });
+    res.json({ success: true, enquiry });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE /api/gifting/:id — admin delete
+router.delete('/:id', auth, admin, async (req, res) => {
+  try {
+    await GiftEnquiry.findByIdAndDelete(req.params.id);
+    res.json({ success: true, message: 'Enquiry deleted' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+module.exports = router;
