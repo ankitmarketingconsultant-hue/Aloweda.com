@@ -122,6 +122,8 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
                                    e.senderPhone  = 'Enter a valid 10-digit phone number.';
     if (!form.recipientName.trim()) e.recipientName = "Recipient's name is required.";
     if (!form.bundleSize)          e.bundleSize   = 'Please select a bundle size.';
+    if (form.selectedProducts.length > 0 && giftTotal < 10000)
+                                   e.giftTotal    = `Minimum order value for 40% bulk discount is ₹10,000. Current total: ₹${giftTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
     return e;
   };
 
@@ -316,7 +318,7 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
             {/* ─ Product Selection ─ */}
             <fieldset className="gf-fieldset">
               <legend className="gf-legend">Select Products (optional)</legend>
-              <p className="gf-field-hint">Search and add specific products you'd like in the gift.</p>
+              <p className="gf-field-hint">Search and add products. <strong style={{ color: '#1f4d3d' }}>Minimum order ₹10,000 MRP</strong> to unlock 40% bulk discount on invoice.</p>
 
               {/* Search bar */}
               <input
@@ -392,9 +394,20 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
                     </div>
                   ))}
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontWeight: 700, fontSize: 14, color: '#1f4d3d' }}>
-                    <span>Estimated Total</span>
+                    <span>Estimated Total (MRP)</span>
                     <span>₹{giftTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
+                  {giftTotal > 0 && giftTotal < 10000 && (
+                    <div style={{ marginTop: 8, background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, padding: '8px 12px', fontSize: 12, color: '#92400e' }}>
+                      ⚠️ Add more products to reach ₹10,000 minimum for <strong>40% bulk discount</strong>. 
+                      Need ₹{(10000 - giftTotal).toLocaleString('en-IN', { minimumFractionDigits: 2 })} more.
+                    </div>
+                  )}
+                  {giftTotal >= 10000 && (
+                    <div style={{ marginTop: 8, background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 6, padding: '8px 12px', fontSize: 12, color: '#065f46' }}>
+                      ✅ Minimum order reached! <strong>40% bulk discount</strong> will be applied on invoice.
+                    </div>
+                  )}
                 </div>
               )}
             </fieldset>
@@ -420,6 +433,12 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
                 placeholder="Write something heartfelt for the gift card…"
                 value={form.message} onChange={(e) => set('message', e.target.value)} />
             </fieldset>
+
+            {errors.giftTotal && (
+              <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '12px 16px', marginBottom: 16, color: '#dc2626', fontSize: 14, fontWeight: 600 }}>
+                ⚠️ {errors.giftTotal}
+              </div>
+            )}
 
             <button className="gf-btn gf-btn--submit" type="submit" disabled={submitting}>
               {submitting ? 'Submitting…' : 'Submit Gift Enquiry'}

@@ -4,10 +4,11 @@ const path        = require('path');
 const os          = require('os');
 
 // ── Constants ─────────────────────────────────────────────────────────────
-const BULK_DISCOUNT_RATE = 0.40;   // 40% off MRP before GST
-const GST_RATE           = 0.18;
-const CGST_RATE          = 0.09;
-const SGST_RATE          = 0.09;
+const BULK_DISCOUNT_RATE  = 0.40;   // 40% off MRP before GST
+const MIN_ORDER_FOR_DISCOUNT = 10000; // minimum MRP to qualify for bulk discount
+const GST_RATE            = 0.18;
+const CGST_RATE           = 0.09;
+const SGST_RATE           = 0.09;
 
 // Parse price string like "Rs. 599.00" → 599
 function parsePriceStr(str) {
@@ -48,13 +49,24 @@ class GiftInvoiceGenerator {
     let discountTotal = 0;
     let taxableTotal  = 0;
 
+    // First pass — get MRP total to decide if discount applies
+    items.forEach(item => {
+      const qty     = item.qty || 1;
+      const mrpUnit = parsePriceStr(item.price);
+      mrpTotal += mrpUnit * qty;
+    });
+
+    const discountApplies = mrpTotal >= MIN_ORDER_FOR_DISCOUNT;
+    const discountRate    = discountApplies ? BULK_DISCOUNT_RATE : 0;
+
+    mrpTotal = 0; // reset for second pass
     const lines = items.map(item => {
       const qty     = item.qty || 1;
       const mrpUnit = parsePriceStr(item.price);
       const mrpLine = mrpUnit * qty;
 
-      const discAmt     = parseFloat((mrpLine * BULK_DISCOUNT_RATE).toFixed(2));
-      const taxableLine = parseFloat((mrpLine - discAmt).toFixed(2));  // after 40% off
+      const discAmt     = parseFloat((mrpLine * discountRate).toFixed(2));
+      const taxableLine = parseFloat((mrpLine - discAmt).toFixed(2));
       const cgst        = parseFloat((taxableLine * CGST_RATE).toFixed(2));
       const sgst        = parseFloat((taxableLine * SGST_RATE).toFixed(2));
       const lineTotal   = parseFloat((taxableLine + cgst + sgst).toFixed(2));
@@ -71,7 +83,7 @@ class GiftInvoiceGenerator {
     const totalGST     = parseFloat((totalCGST + totalSGST).toFixed(2));
     const grandTotal   = parseFloat((taxableTotal + totalGST).toFixed(2));
 
-    return { lines, mrpTotal, discountTotal, taxableTotal, totalCGST, totalSGST, totalGST, grandTotal };
+    return { lines, mrpTotal, discountTotal, taxableTotal, totalCGST, totalSGST, totalGST, grandTotal, discountApplies };
   }
 
   // ── Build ─────────────────────────────────────────────────────────────────
@@ -117,7 +129,7 @@ class GiftInvoiceGenerator {
     this.doc.fontSize(10).font('Helvetica-Bold').fillColor('#1f4d3d')
       .text('🎁 GIFT / BULK ORDER INVOICE', this.L, startY + 78, { align: 'center', width: this.W });
     this.doc.fontSize(8).font('Helvetica').fillColor('#6b7280')
-      .text('40% Bulk Discount Applied + 18% GST', this.L, startY + 92, { align: 'center', width: this.W });
+      .text(`Minimum ₹10,000 order: 40% Bulk Discount + 18% GST`, this.L, startY + 92, { align: 'center', width: this.W });
 
     this.doc.y = startY + 110;
   }
@@ -178,27 +190,36 @@ class GiftInvoiceGenerator {
 
   // ── Payment summary ───────────────────────────────────────────────────────
   _paymentDetails() {
-    const { mrpTotal, discountTotal, taxableTotal, totalCGST, totalSGST, totalGST, grandTotal } = this._computeTotals();
+    const { mrpTotal, discountTotal, taxableTotal, totalCGST, totalSGST, totalGST, grandTotal, discountApplies } = this._computeTotals();
 
     this.doc.fontSize(13).font('Helvetica-Bold').fillColor('#000')
       .text('Payment Details', this.L, this.doc.y);
     this.doc.moveDown(0.4);
 
-    const rows = [
-      { label: 'Total MRP (before discount):',     value: `Rs. ${mrpTotal.toFixed(2)}`,      bold: false },
-      { label: 'Bulk Discount (40%):',              value: `- Rs. ${discountTotal.toFixed(2)}`,bold: false },
-      { label: 'Taxable Amount (after discount):',  value: `Rs. ${taxableTotal.toFixed(2)}`,  bold: false },
-      { label: 'CGST (9%):',                        value: `Rs. ${totalCGST.toFixed(2)}`,     bold: false },
-      { label: 'SGST (9%):',                        value: `Rs. ${totalSGST.toFixed(2)}`,     bold: false },
-      { label: 'Total GST (18%):',                  value: `Rs. ${totalGST.toFixed(2)}`,      bold: false },
-      { label: 'Grand Total (incl. GST):',          value: `Rs. ${grandTotal.toFixed(2)}`,    bold: true  },
+    const rows = discountApplies ? [
+      { label: 'Total MRP (before discount):',     value: `Rs. ${mrpTotal.toFixed(2)}`,       bold: false },
+      { label: 'Bulk Discount (40%) — Qualified:', value: `- Rs. ${discountTotal.toFixed(2)}`, bold: false },
+      { label: 'Taxable Amount (after discount):',  value: `Rs. ${taxableTotal.toFixed(2)}`,   bold: false },
+      { label: 'CGST (9%):',                        value: `Rs. ${totalCGST.toFixed(2)}`,      bold: false },
+      { label: 'SGST (9%):',                        value: `Rs. ${totalSGST.toFixed(2)}`,      bold: false },
+      { label: 'Total GST (18%):',                  value: `Rs. ${totalGST.toFixed(2)}`,       bold: false },
+      { label: 'Grand Total (incl. GST):',          value: `Rs. ${grandTotal.toFixed(2)}`,     bold: true  },
+    ] : [
+      { label: 'Total MRP:',                        value: `Rs. ${mrpTotal.toFixed(2)}`,       bold: false },
+      { label: 'Bulk Discount: NOT APPLIED',         value: `Min. ₹10,000 not reached`,         bold: false, red: true },
+      { label: 'Taxable Amount:',                    value: `Rs. ${taxableTotal.toFixed(2)}`,   bold: false },
+      { label: 'CGST (9%):',                        value: `Rs. ${totalCGST.toFixed(2)}`,      bold: false },
+      { label: 'SGST (9%):',                        value: `Rs. ${totalSGST.toFixed(2)}`,      bold: false },
+      { label: 'Total GST (18%):',                  value: `Rs. ${totalGST.toFixed(2)}`,       bold: false },
+      { label: 'Grand Total (incl. GST):',          value: `Rs. ${grandTotal.toFixed(2)}`,     bold: true  },
     ];
 
     let y = this.doc.y;
     rows.forEach(row => {
       this.doc.rect(this.L, y, this.W, 18).strokeColor('#bbb').stroke();
       if (row.bold) this.doc.rect(this.L, y, this.W, 18).fillColor('#f0fdf4').fill().rect(this.L, y, this.W, 18).strokeColor('#bbb').stroke();
-      this.doc.fontSize(8).font(row.bold ? 'Helvetica-Bold' : 'Helvetica').fillColor('#000')
+      if (row.red)  this.doc.rect(this.L, y, this.W, 18).fillColor('#fef2f2').fill().rect(this.L, y, this.W, 18).strokeColor('#bbb').stroke();
+      this.doc.fontSize(8).font(row.bold ? 'Helvetica-Bold' : 'Helvetica').fillColor(row.red ? '#dc2626' : '#000')
         .text(row.label, this.L + 4, y + 4)
         .text(row.value, this.R - 100, y + 4, { align: 'right', width: 96 });
       y += 18;
