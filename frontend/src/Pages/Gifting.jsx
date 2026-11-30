@@ -95,8 +95,10 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
 
   // Gift total
   const giftTotal = form.selectedProducts.reduce((sum, p) => {
-    const price = parseFloat((p.price || '0').toString().replace(/[^0-9.]/g, '')) || 0;
-    return sum + price * p.qty;
+    const priceStr = (p.price || '0').toString();
+    // Handle "Rs. 875.00", "₹875", "875.00" etc.
+    const price = parseFloat(priceStr.replace(/[^0-9.]/g, '').replace(/\.(?=.*\.)/g, '')) || 0;
+    return sum + price * (p.qty || 1);
   }, 0);
 
   const set = (field, value) => {
