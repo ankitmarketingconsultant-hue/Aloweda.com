@@ -401,8 +401,8 @@ const ALL_PRODUCTS = [
   },
   { 
     id: 13, 
-    img: SmoothPerfectionSerumDetail, 
-    images: [SmoothPerfectionSerumDetail, SmoothPerfectionSerum1, SmoothPerfectionSerum2, SmoothPerfectionSerum3, SmoothPerfectionSerum4, SmoothPerfectionSerum5, SmoothPerfectionSerum6], 
+    img: SmoothPerfectionSerum1, 
+    images: [SmoothPerfectionSerum1, SmoothPerfectionSerumDetail, SmoothPerfectionSerum2, SmoothPerfectionSerum3, SmoothPerfectionSerum4, SmoothPerfectionSerum5, SmoothPerfectionSerum6], 
     name: 'Salicylic Acid 2%, Witch Hazel Extract & Squalene: Smooth Perfection Serum 30 ml', 
     category: 'Serum', 
     keywords: 'salicylic acid witch hazel squalene smooth perfection acne pores bha skin perfecting exfoliate clarify kojic acid aloe vera ceramide', 
