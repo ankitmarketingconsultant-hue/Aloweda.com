@@ -4,6 +4,8 @@ const auth    = require('../middleware/auth');
 const admin   = require('../middleware/admin');
 const GiftEnquiry = require('../models/GiftEnquiry');
 const nodemailer  = require('nodemailer');
+const fs          = require('fs');
+const { generateGiftInvoice } = require('../utils/giftInvoiceGenerator');
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -96,6 +98,28 @@ router.delete('/:id', auth, admin, async (req, res) => {
     res.json({ success: true, message: 'Enquiry deleted' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// GET /api/gifting/:id/invoice — download gift invoice PDF
+router.get('/:id/invoice', auth, admin, async (req, res) => {
+  try {
+    const enquiry = await GiftEnquiry.findById(req.params.id);
+    if (!enquiry) return res.status(404).json({ success: false, message: 'Enquiry not found' });
+
+    const invoicePath = await generateGiftInvoice(enquiry);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="Aloweda_Gift_Invoice_${String(enquiry._id).slice(-8)}.pdf"`);
+
+    const stream = fs.createReadStream(invoicePath);
+    stream.pipe(res);
+    stream.on('end', () => {
+      try { fs.unlinkSync(invoicePath); } catch (_) {}
+    });
+  } catch (err) {
+    console.error('Gift invoice error:', err);
+    res.status(500).json({ success: false, message: 'Failed to generate invoice' });
   }
 });
 

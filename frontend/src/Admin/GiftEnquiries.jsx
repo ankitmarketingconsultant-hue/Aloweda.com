@@ -74,7 +74,24 @@ const GiftEnquiries = () => {
     }
   };
 
-  const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  const downloadInvoice = async (id) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/api/gifting/${id}/invoice`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to generate invoice');
+      const blob = await res.blob();
+      const url  = window.URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `Aloweda_Gift_Invoice_${id.slice(-8)}.pdf`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Invoice error: ' + err.message);
+    }
+  };  const fmt = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
   const filtered = enquiries.filter(e => {
     const matchSearch = !search || [e.senderName, e.senderEmail, e.recipientName, e.bundleSize]
@@ -185,6 +202,10 @@ const GiftEnquiries = () => {
                         style={{ padding: '5px 10px', background: '#1f4d3d', color: '#fff', border: 'none', borderRadius: 5, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                         👁️ View
                       </button>
+                      <button onClick={() => downloadInvoice(e._id)}
+                        style={{ padding: '5px 10px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 5, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+                        📄 Invoice
+                      </button>
                       <button onClick={() => deleteEnquiry(e._id)}
                         style={{ padding: '5px 10px', background: '#ef4444', color: '#fff', border: 'none', borderRadius: 5, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                         🗑️
@@ -284,6 +305,11 @@ const GiftEnquiries = () => {
                 onClick={() => updateStatus(selected._id, selected.status, noteText)}
                 style={{ padding: '8px 14px', background: '#3b82f6', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600, marginLeft: 'auto' }}>
                 💾 Save Note
+              </button>
+              <button
+                onClick={() => downloadInvoice(selected._id)}
+                style={{ padding: '8px 14px', background: '#7c3aed', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+                📄 Download Invoice
               </button>
             </div>
           </div>
