@@ -160,6 +160,38 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
       console.warn('Backend save failed (non-critical):', err.message);
     }
 
+    // Also notify W3Forms directly from frontend — aloweda1@gmail.com
+    try {
+      const productsText = form.selectedProducts.length > 0
+        ? form.selectedProducts.map(p => `${p.name} x${p.qty} @ ${p.price}`).join(', ')
+        : 'No specific products';
+      const w3payload = {
+        access_key: 'w3f_71a559958310c0c54c6e8de352afd5730a9ba12899d75839',
+        subject: `🎁 Gift Enquiry from ${form.senderName} — ${form.bundleSize}`,
+        name:    form.senderName,
+        email:   form.senderEmail,
+        message:
+          `GIFT ENQUIRY\n\n` +
+          `From: ${form.senderName} | ${form.senderEmail} | ${form.senderPhone}\n` +
+          `Occasion: ${form.occasion || 'Not specified'}\n\n` +
+          `For: ${form.recipientName} | ${form.recipientPhone || 'N/A'}\n` +
+          `Delivery: ${form.deliveryDate || 'Not specified'}\n\n` +
+          `Bundle: ${form.bundleSize}\n` +
+          `Skin Concerns: ${form.skinConcerns.join(', ') || 'None'}\n\n` +
+          `Products: ${productsText}\n` +
+          `Total MRP: ₹${giftTotal.toLocaleString('en-IN')}\n\n` +
+          `Message: ${form.message || 'None'}`,
+        botcheck: '',
+      };
+      await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(w3payload),
+      });
+    } catch (w3Err) {
+      console.warn('W3Forms notify failed (non-critical):', w3Err.message);
+    }
+
     setSubmitting(false);
     setSubmitted(true);
   };
