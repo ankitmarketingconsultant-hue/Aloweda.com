@@ -112,7 +112,7 @@ export default function BuildMyRegimen({ onNavigate, onLoginClick, cartCount, on
     try {
       const c = formData.consultation || {};
       const payload = {
-        access_key: 'w3f_71a559958310c0c54c6e8de352afd5730a9ba12899d75839',
+        access_key: 'w3f-cnmtjvjtsg',
         subject: `New Regimen Builder Submission from ${c.name || 'User'} — Aloweda`,
         name:    c.name  || 'Unknown',
         email:   c.email || '',

@@ -30,7 +30,7 @@ export default function Contact({ onNavigate, onLoginClick, cartCount }) {
     setSending(true);
     try {
       const payload = {
-        access_key: 'w3f_71a559958310c0c54c6e8de352afd5730a9ba12899d75839',
+        access_key: 'w3f-cnmtjvjtsg',
         subject:  `New Contact Message from ${form.name.trim()} — Aloweda`,
         name:     form.name.trim(),
         email:    form.email.trim(),
