@@ -124,8 +124,6 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
                                    e.senderPhone  = 'Enter a valid 10-digit phone number.';
     if (!form.recipientName.trim()) e.recipientName = "Recipient's name is required.";
     if (!form.bundleSize)          e.bundleSize   = 'Please select a bundle size.';
-    if (form.selectedProducts.length > 0 && giftTotal < 10000)
-                                   e.giftTotal    = `Minimum order value for 40% bulk discount is ₹10,000. Current total: ₹${giftTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
     return e;
   };
 
@@ -431,12 +429,7 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
                     <span>Estimated Total (MRP)</span>
                     <span>₹{giftTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                   </div>
-                  {giftTotal > 0 && giftTotal < 10000 && (
-                    <div style={{ marginTop: 8, background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, padding: '8px 12px', fontSize: 12, color: '#92400e' }}>
-                      ⚠️ Add more products to reach ₹10,000 minimum for <strong>40% bulk discount</strong>. 
-                      Need ₹{(10000 - giftTotal).toLocaleString('en-IN', { minimumFractionDigits: 2 })} more.
-                    </div>
-                  )}
+                  {/* discount messaging hidden from user - internal only */}
                 </div>
               )}
             </fieldset>
@@ -462,12 +455,6 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
                 placeholder="Write something heartfelt for the gift card…"
                 value={form.message} onChange={(e) => set('message', e.target.value)} />
             </fieldset>
-
-            {errors.giftTotal && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '12px 16px', marginBottom: 16, color: '#dc2626', fontSize: 14, fontWeight: 600 }}>
-                ⚠️ {errors.giftTotal}
-              </div>
-            )}
 
             <button className="gf-btn gf-btn--submit" type="submit" disabled={submitting}>
               {submitting ? 'Submitting…' : 'Submit Gift Enquiry'}
