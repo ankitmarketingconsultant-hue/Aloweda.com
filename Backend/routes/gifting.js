@@ -33,7 +33,7 @@ router.post('/', async (req, res) => {
       skinConcerns: skinConcerns || [], message: message || '',
     });
 
-    // Email to admin
+    // Email to admin via nodemailer
     const productsText = (selectedProducts || []).length > 0
       ? selectedProducts.map(p => `• ${p.name} ×${p.qty} @ ${p.price}`).join('\n')
       : 'No specific products selected';
@@ -56,7 +56,36 @@ router.post('/', async (req, res) => {
           `View in admin: https://aloweda.com/admin/gifting`,
       });
     } catch (mailErr) {
-      console.warn('Gift enquiry email failed (non-critical):', mailErr.message);
+      console.warn('Gift enquiry nodemailer failed (non-critical):', mailErr.message);
+    }
+
+    // Also notify via W3Forms (aloweda1@gmail.com)
+    try {
+      const { default: fetch } = await import('node-fetch').catch(() => ({ default: global.fetch }));
+      const w3 = new URLSearchParams();
+      w3.append('access_key', 'w3f_71a559958310c0c54c6e8de352afd5730a9ba12899d75839');
+      w3.append('subject', `🎁 New Gift Enquiry from ${senderName} — ${bundleSize}`);
+      w3.append('name', senderName);
+      w3.append('email', senderEmail);
+      w3.append('message',
+        `GIFT ENQUIRY\n\n` +
+        `SENDER: ${senderName} | ${senderEmail} | ${senderPhone}\n` +
+        `Occasion: ${occasion || 'Not specified'}\n\n` +
+        `RECIPIENT: ${recipientName} | ${recipientPhone || 'N/A'}\n` +
+        `Delivery Date: ${deliveryDate || 'Not specified'}\n\n` +
+        `BUNDLE SIZE: ${bundleSize}\n` +
+        `SKIN CONCERNS: ${(skinConcerns || []).join(', ') || 'None'}\n\n` +
+        `SELECTED PRODUCTS:\n${productsText}\n\n` +
+        `MESSAGE: ${message || 'None'}\n\n` +
+        `View in admin: https://aloweda.com/admin/gifting`
+      );
+      await (fetch || global.fetch)('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: w3.toString(),
+      });
+    } catch (w3Err) {
+      console.warn('W3Forms notify failed (non-critical):', w3Err.message);
     }
 
     res.status(201).json({ success: true, message: 'Gift enquiry submitted successfully', id: enquiry._id });
