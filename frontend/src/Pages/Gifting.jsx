@@ -405,11 +405,6 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
                       Need ₹{(10000 - giftTotal).toLocaleString('en-IN', { minimumFractionDigits: 2 })} more.
                     </div>
                   )}
-                  {giftTotal >= 10000 && (
-                    <div style={{ marginTop: 8, background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: 6, padding: '8px 12px', fontSize: 12, color: '#065f46' }}>
-                      ✅ Minimum order reached! <strong>40% bulk discount</strong> will be applied on invoice.
-                    </div>
-                  )}
                 </div>
               )}
             </fieldset>
