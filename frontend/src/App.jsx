@@ -212,6 +212,7 @@ import WrinklesandLinesCream5 from './assets/WrinklesandLinesCream5.jpg'
 import WrinklesandLinesCream6 from './assets/WrinklesandLinesCream6.jpg'
 import WrinklesandLinesCream7 from './assets/WrinklesandLinesCream7.jpg'
 import SuperGlowSerumDetail from './ProductDetailsImages/SuperGlowSerum.png'
+import SuperGlowSerumDuo from './assets/SuperGlowSerumDuo.png'
 import PigmentControlSerumDetail from './ProductDetailsImages/PigmentControlSerum.png'
 import PigmentControlSerumSet from './assets/PigmentControlSerumSet.png'
 import PigmentSerum1Detail from './ProductDetailsImages/PigmentSerum1.png'
@@ -325,8 +326,8 @@ const ALL_PRODUCTS = [
   },
   { 
     id: 8, 
-    img: SuperGlowSerumDetail, // Changed to new detail image
-    images: [SuperGlowSerumDetail, SuperGlowSerum1, SuperGlowSerum2, SuperGlowSerum3, SuperGlowSerum4, SuperGlowSerum5, SuperGlowSerum6],
+    img: SuperGlowSerumDuo, // Changed to new detail image
+    images: [SuperGlowSerumDuo, SuperGlowSerumDetail, SuperGlowSerum1, SuperGlowSerum2, SuperGlowSerum3, SuperGlowSerum4, SuperGlowSerum5, SuperGlowSerum6],
     name: 'Vitamin C 15%, Niacinamide 5%, Hyaluronic Acid & Ferulic Acid 1% Serum 30 ml for Super Glow', 
     category: 'Serum', 
     keywords: 'vitamin c ferulic acid niacinamide super glow serum brightening radiance texture smoothness advanced 3-o-ethyl ascorbic acid ceramide hyaluronate', 
