@@ -219,6 +219,7 @@ import PigmentSerum3Detail from './ProductDetailsImages/PigmentSerum3.png'
 import PigmentSerum4Detail from './ProductDetailsImages/PigmentSerum4.png'
 import PigmentSerum5Detail from './ProductDetailsImages/PigmentSerum5.png'
 import LinesWrinklesSerumDetail from './assets/lineandwrinkleserum.png'
+import LinesWrinklesSerumNew from './assets/Lines&WrinklesSerum.png'
 import ToneTextureSerumDetail from './ProductDetailsImages/Tone&TextureSerum30ml.png'
 import RadianceCreamDetail from './ProductDetailsImages/RadianceCream.png'
 import RadianceCream1Detail from './ProductDetailsImages/RadianceCream1.png'
@@ -370,8 +371,8 @@ const ALL_PRODUCTS = [
   },
   { 
     id: 11, 
-    img: LinesWrinklesSerumDetail, 
-    images: [LinesWrinklesSerumDetail, LinesAndWrinklesSerum1, LinesAndWrinklesSerum2, LinesAndWrinklesSerum3, LinesAndWrinklesSerum4, LinesAndWrinklesSerum5, LinesAndWrinklesSerum6, LinesAndWrinklesSerum7], 
+    img: LinesWrinklesSerumNew, 
+    images: [LinesWrinklesSerumNew, LinesWrinklesSerumDetail, LinesAndWrinklesSerum1, LinesAndWrinklesSerum2, LinesAndWrinklesSerum3, LinesAndWrinklesSerum4, LinesAndWrinklesSerum5, LinesAndWrinklesSerum6, LinesAndWrinklesSerum7], 
     name: 'Encapsulated Retinol 1 %, Grape Seed Extract, & Ceramides : Lines & Wrinkles Serum 30 ml', 
     category: 'Serum', 
     keywords: 'retinol grape seed ceramides lines wrinkles anti aging serum renews youthful soothing encapsulated kojic acid aloe vera minimal irritation', 
