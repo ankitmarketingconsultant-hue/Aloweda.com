@@ -164,7 +164,7 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
         ? form.selectedProducts.map(p => `${p.name} x${p.qty} @ ${p.price}`).join(', ')
         : 'No specific products';
       const w3payload = {
-        access_key: '77373879-b176-40a3-9a48-044db1356c39',
+        access_key: 'import.meta.env.VITE_WEB3FORMS_KEY || '77373879-b176-40a3-9a48-044db1356c39'',
         subject: `🎁 Gift Enquiry from ${form.senderName} — ${form.bundleSize}`,
         name:    form.senderName,
         email:   form.senderEmail,
@@ -471,3 +471,4 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
     </div>
   );
 }
+

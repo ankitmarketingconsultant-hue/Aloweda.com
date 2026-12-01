@@ -30,7 +30,7 @@ export default function Contact({ onNavigate, onLoginClick, cartCount }) {
     setSending(true);
     try {
       const payload = {
-        access_key: '77373879-b176-40a3-9a48-044db1356c39',
+        access_key: 'import.meta.env.VITE_WEB3FORMS_KEY || '77373879-b176-40a3-9a48-044db1356c39'',
         subject:  `New Contact Message from ${form.name.trim()} — Aloweda`,
         name:     form.name.trim(),
         email:    form.email.trim(),
@@ -174,3 +174,4 @@ export default function Contact({ onNavigate, onLoginClick, cartCount }) {
     </div>
   );
 }
+
