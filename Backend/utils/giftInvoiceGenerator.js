@@ -141,9 +141,9 @@ class GiftInvoiceGenerator {
 
     // Gift badge
     this.doc.fontSize(10).font('Helvetica-Bold').fillColor('#1f4d3d')
-      .text('🎁 GIFT / BULK ORDER INVOICE', this.L, startY + 78, { align: 'center', width: this.W });
+      .text('GIFT / BULK ORDER INVOICE', this.L, startY + 78, { align: 'center', width: this.W });
     this.doc.fontSize(8).font('Helvetica').fillColor('#6b7280')
-      .text(`Minimum ₹10,000 order: 40% Bulk Discount + 18% GST`, this.L, startY + 92, { align: 'center', width: this.W });
+      .text(`Minimum Rs.10,000 order: 40% Bulk Discount + 18% GST`, this.L, startY + 92, { align: 'center', width: this.W });
 
     this.doc.y = startY + 110;
   }
