@@ -211,22 +211,21 @@ class GiftInvoiceGenerator {
     this.doc.moveDown(0.4);
 
     const rows = discountApplies ? [
-      { label: 'Step 1 — Total MRP (GST-inclusive):',      value: `Rs. ${totalMRP.toFixed(2)}`,             bold: false },
-      { label: 'Step 1 — Base (MRP ÷ 1.18, ex-GST):',     value: `Rs. ${totalBaseExGst.toFixed(2)}`,       bold: false },
-      { label: 'Step 2 — 40% Bulk Discount on Base:',      value: `- Rs. ${totalDiscountAmt.toFixed(2)}`,   bold: false },
-      { label: 'Step 2 — Discounted Base:',                value: `Rs. ${totalDiscountedBase.toFixed(2)}`,  bold: false },
-      { label: 'Step 3 — CGST (9%):',                      value: `Rs. ${totalCGST.toFixed(2)}`,            bold: false },
-      { label: 'Step 3 — SGST (9%):',                      value: `Rs. ${totalSGST.toFixed(2)}`,            bold: false },
-      { label: 'Step 3 — Total GST (18%):',                value: `Rs. ${totalGST.toFixed(2)}`,             bold: false },
-      { label: 'Grand Total (Discounted Base + GST):',      value: `Rs. ${grandTotal.toFixed(2)}`,           bold: true  },
+      { label: 'Total before Discount (Price exclusive of GST):',  value: `Rs. ${totalBaseExGst.toFixed(2)}`,       bold: false },
+      { label: '40% Bulk Discount:',                               value: `- Rs. ${totalDiscountAmt.toFixed(2)}`,   bold: false },
+      { label: 'Discounted Price:',                                value: `Rs. ${totalDiscountedBase.toFixed(2)}`,  bold: false },
+      { label: 'CGST (9%):',                                       value: `Rs. ${totalCGST.toFixed(2)}`,            bold: false },
+      { label: 'SGST (9%):',                                       value: `Rs. ${totalSGST.toFixed(2)}`,            bold: false },
+      { label: 'Total GST (18%):',                                 value: `Rs. ${totalGST.toFixed(2)}`,             bold: false },
+      { label: 'Grand Total:',                                     value: `Rs. ${grandTotal.toFixed(2)}`,           bold: true  },
     ] : [
-      { label: 'Total MRP (GST-inclusive):',               value: `Rs. ${totalMRP.toFixed(2)}`,             bold: false },
-      { label: 'Base (MRP ÷ 1.18, ex-GST):',              value: `Rs. ${totalBaseExGst.toFixed(2)}`,       bold: false },
-      { label: 'Bulk Discount: NOT APPLIED',               value: 'Min. ₹10,000 MRP not reached',           bold: false, red: true },
-      { label: 'CGST (9%):',                               value: `Rs. ${totalCGST.toFixed(2)}`,            bold: false },
-      { label: 'SGST (9%):',                               value: `Rs. ${totalSGST.toFixed(2)}`,            bold: false },
-      { label: 'Total GST (18%):',                         value: `Rs. ${totalGST.toFixed(2)}`,             bold: false },
-      { label: 'Grand Total (Base + GST):',                value: `Rs. ${grandTotal.toFixed(2)}`,           bold: true  },
+      { label: 'Total before Discount (Price exclusive of GST):',  value: `Rs. ${totalBaseExGst.toFixed(2)}`,       bold: false },
+      { label: '40% Bulk Discount:',                               value: 'Min. ₹10,000 MRP not reached',           bold: false, red: true },
+      { label: 'Discounted Price:',                                value: `Rs. ${totalDiscountedBase.toFixed(2)}`,  bold: false },
+      { label: 'CGST (9%):',                                       value: `Rs. ${totalCGST.toFixed(2)}`,            bold: false },
+      { label: 'SGST (9%):',                                       value: `Rs. ${totalSGST.toFixed(2)}`,            bold: false },
+      { label: 'Total GST (18%):',                                 value: `Rs. ${totalGST.toFixed(2)}`,             bold: false },
+      { label: 'Grand Total:',                                     value: `Rs. ${grandTotal.toFixed(2)}`,           bold: true  },
     ];
 
     let y = this.doc.y;
