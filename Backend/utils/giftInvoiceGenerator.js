@@ -12,8 +12,18 @@ const SGST_RATE           = 0.09;
 
 // Parse price string like "Rs. 599.00" → 599
 function parsePriceStr(str) {
-  if (!str) return 0;
-  return parseFloat(String(str).replace(/[^0-9.]/g, '')) || 0;
+  if (!str && str !== 0) return 0;
+  // If already a number, return directly
+  if (typeof str === 'number') return str;
+  // Handle "Rs. 1,299.00", "₹1299", "1299.00" etc.
+  // Remove currency symbols, spaces, commas — keep digits and last dot only
+  const cleaned = String(str).replace(/[^0-9.]/g, '');
+  // Handle multiple dots — keep only last one as decimal
+  const parts = cleaned.split('.');
+  if (parts.length > 2) {
+    return parseFloat(parts.slice(0, -1).join('') + '.' + parts[parts.length - 1]) || 0;
+  }
+  return parseFloat(cleaned) || 0;
 }
 
 // ── Gift Invoice Generator ─────────────────────────────────────────────────
