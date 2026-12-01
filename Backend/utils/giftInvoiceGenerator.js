@@ -115,7 +115,7 @@ class GiftInvoiceGenerator {
     const e       = this.enquiry;
     const dateStr = new Date(e.createdAt || Date.now())
       .toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: '2-digit' });
-    const invoiceNo = `GIFT-${String(e._id).slice(-8).toUpperCase()}`;
+    const invoiceNo = `BULK-${String(e._id).slice(-8).toUpperCase()}`;
     const startY = 40;
 
     // Right: date + invoice number
@@ -141,7 +141,7 @@ class GiftInvoiceGenerator {
 
     // Gift badge
     this.doc.fontSize(10).font('Helvetica-Bold').fillColor('#1f4d3d')
-      .text('GIFT / BULK ORDER INVOICE', this.L, startY + 78, { align: 'center', width: this.W });
+      .text('BULK ORDER INVOICE', this.L, startY + 78, { align: 'center', width: this.W });
     this.doc.fontSize(8).font('Helvetica').fillColor('#6b7280')
       .text(`Minimum Rs.10,000 order: 40% Bulk Discount + 18% GST`, this.L, startY + 92, { align: 'center', width: this.W });
 
@@ -247,7 +247,7 @@ class GiftInvoiceGenerator {
   _billingDetails() {
     const e = this.enquiry;
     this.doc.fontSize(13).font('Helvetica-Bold').fillColor('#000')
-      .text('Gift Details', this.L, this.doc.y);
+      .text('Order Details', this.L, this.doc.y);
     this.doc.moveDown(0.4);
 
     const lines = [
@@ -290,10 +290,11 @@ exports.generateGiftInvoice = async (enquiry, outputDir) => {
   const dir = outputDir || path.join(os.tmpdir(), 'aloweda-invoices');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
-  const filename   = `gift_invoice_${String(enquiry._id).slice(-8)}.pdf`;
+  const filename   = `bulk_invoice_${String(enquiry._id).slice(-8)}.pdf`;
   const outputPath = path.join(dir, filename);
 
   const gen = new GiftInvoiceGenerator(enquiry);
   await gen.generate(outputPath);
   return outputPath;
 };
+

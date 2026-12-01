@@ -139,7 +139,7 @@ router.get('/:id/invoice', auth, admin, async (req, res) => {
     const invoicePath = await generateGiftInvoice(enquiry);
 
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="Aloweda_Gift_Invoice_${String(enquiry._id).slice(-8)}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="Aloweda_Bulk_Invoice_${String(enquiry._id).slice(-8)}.pdf"`);
 
     const stream = fs.createReadStream(invoicePath);
     stream.pipe(res);
