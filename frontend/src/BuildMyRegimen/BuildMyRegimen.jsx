@@ -112,7 +112,7 @@ export default function BuildMyRegimen({ onNavigate, onLoginClick, cartCount, on
     try {
       const c = formData.consultation || {};
       const payload = {
-        access_key: 'import.meta.env.VITE_WEB3FORMS_KEY || '77373879-b176-40a3-9a48-044db1356c39'',
+        access_key: import.meta.env.VITE_WEB3FORMS_KEY || '77373879-b176-40a3-9a48-044db1356c39',
         subject: `New Regimen Builder Submission from ${c.name || 'User'} — Aloweda`,
         name:    c.name  || 'Unknown',
         email:   c.email || '',
@@ -304,4 +304,5 @@ export default function BuildMyRegimen({ onNavigate, onLoginClick, cartCount, on
     </div>
   )
 }
+
 
