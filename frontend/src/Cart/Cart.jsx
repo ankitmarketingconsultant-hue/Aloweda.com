@@ -80,18 +80,16 @@ export default function Cart({ cart = [], onNavigate, onUpdateQuantity, onRemove
   const serumBundlePrice = SERUM_BUNDLE_PRICES[totalSerums] || null
   const serumBundleDiscount = serumBundlePrice !== null ? Math.max(0, serumSubtotal - serumBundlePrice) : 0
 
-  // Multi-buy discount (3+ items get ₹70 off) — only applies when serum bundle offer is NOT active
-  const multiBuyDiscount = totalItems >= 3 && serumBundleDiscount === 0 ? 70 : 0
+  // Multi-buy discount — REMOVED as per client request
+  const multiBuyDiscount = 0
 
-  // Online payment discount (10% if online payment selected)
-  const onlinePaymentDiscount = paymentMethod === 'online' ? subtotal * 0.10 : 0
-
-  // Coupon discount
+  // Online payment discount (10%) — applied on subtotal after coupon discount
   const couponDiscount = appliedCoupon ? parseFloat(appliedCoupon.discount) || 0 : 0
-
   const bundleDiscount = appliedBundle ? parseFloat(appliedBundle.discount) || 0 : 0
+  const discountedSubtotal = subtotal - bundleDiscount - multiBuyDiscount - serumBundleDiscount - couponDiscount
+  const onlinePaymentDiscount = paymentMethod === 'online' ? Math.max(0, discountedSubtotal) * 0.10 : 0
   const shipping = subtotal > 999 ? 0 : 100
-  const total = subtotal - bundleDiscount - multiBuyDiscount - serumBundleDiscount - onlinePaymentDiscount - couponDiscount + shipping
+  const total = discountedSubtotal - onlinePaymentDiscount + shipping
 
   // Debug logs
   console.log('=== CART CALCULATION DEBUG ===');
