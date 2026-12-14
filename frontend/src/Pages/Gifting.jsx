@@ -295,6 +295,7 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
       <section className="gf-hero">
         <span className="gf-eyebrow">🎁 Bulk Purchase</span>
         <h1>Bulk Purchase</h1>
+        <div className="gf-hero-offer-badge">🏷️ 40% Off on Orders Above ₹10,000</div>
         <p>Order Aloweda skincare products in bulk for your business, corporate events, or team. Minimum order Rs.10,000.</p>
       </section>
 
