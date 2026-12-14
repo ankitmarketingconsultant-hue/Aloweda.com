@@ -35,6 +35,15 @@ const giftEnquirySchema = new mongoose.Schema({
     default: 'New',
   },
   adminNote: { type: String, default: '' },
+  // Payment
+  paymentStatus: {
+    type: String,
+    enum: ['Pending', 'Paid', 'Failed'],
+    default: 'Pending',
+  },
+  razorpayOrderId:   { type: String, default: '' },
+  razorpayPaymentId: { type: String, default: '' },
+  amountPaid:        { type: Number, default: 0 },
 }, { timestamps: true });
 
 module.exports = mongoose.model('GiftEnquiry', giftEnquirySchema);

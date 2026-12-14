@@ -159,7 +159,7 @@ const GiftEnquiries = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
             <thead>
               <tr style={{ background: '#f9fafb' }}>
-                {['Date', 'From', 'For', 'Bundle', 'Products', 'Status', 'Actions'].map(h => (
+                {['Date', 'From', 'For', 'Bundle', 'Payment', 'Status', 'Actions'].map(h => (
                   <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontWeight: 600, color: '#374151', borderBottom: '2px solid #e5e7eb', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
@@ -182,9 +182,13 @@ const GiftEnquiries = () => {
                     <span style={{ background: '#e0f2fe', color: '#0369a1', borderRadius: 12, padding: '3px 10px', fontSize: 12, fontWeight: 600 }}>{e.bundleSize}</span>
                   </td>
                   <td style={{ padding: '10px 12px', color: '#374151' }}>
-                    {e.selectedProducts?.length > 0
-                      ? <span style={{ color: '#1f4d3d', fontWeight: 600 }}>{e.selectedProducts.length} products</span>
-                      : <span style={{ color: '#9ca3af' }}>Not specified</span>}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 12, fontSize: 12, fontWeight: 600,
+                      background: e.paymentStatus === 'Paid' ? '#d1fae5' : e.paymentStatus === 'Failed' ? '#fee2e2' : '#fef3c7',
+                      color: e.paymentStatus === 'Paid' ? '#065f46' : e.paymentStatus === 'Failed' ? '#991b1b' : '#92400e',
+                    }}>
+                      {e.paymentStatus === 'Paid' ? '✅ Paid' : e.paymentStatus === 'Failed' ? '❌ Failed' : '⏳ Pending'}
+                      {e.amountPaid > 0 && ` ₹${e.amountPaid.toLocaleString('en-IN')}`}
+                    </span>
                   </td>
                   <td style={{ padding: '10px 12px' }}>
                     <select

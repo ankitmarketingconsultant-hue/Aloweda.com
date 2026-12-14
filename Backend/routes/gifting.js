@@ -5,11 +5,98 @@ const admin   = require('../middleware/admin');
 const GiftEnquiry = require('../models/GiftEnquiry');
 const nodemailer  = require('nodemailer');
 const fs          = require('fs');
+const crypto      = require('crypto');
+const Razorpay    = require('razorpay');
 const { generateGiftInvoice } = require('../utils/giftInvoiceGenerator');
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+});
+
+const razorpay = process.env.RAZORPAY_KEY_ID ? new Razorpay({
+  key_id:     process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
+}) : null;
+
+// POST /api/gifting/create-payment — create Razorpay order for bulk purchase
+router.post('/create-payment', async (req, res) => {
+  try {
+    const { enquiryId, amount } = req.body;
+    if (!enquiryId || !amount) {
+      return res.status(400).json({ success: false, message: 'enquiryId and amount required' });
+    }
+    if (!razorpay) {
+      return res.status(500).json({ success: false, message: 'Payment gateway not configured' });
+    }
+    const order = await razorpay.orders.create({
+      amount:   Math.round(parseFloat(amount) * 100), // paise
+      currency: 'INR',
+      receipt:  `bulk_${enquiryId.slice(-8)}_${Date.now()}`,
+    });
+
+    // Save razorpayOrderId to enquiry
+    await GiftEnquiry.findByIdAndUpdate(enquiryId, { razorpayOrderId: order.id });
+
+    res.json({ success: true, orderId: order.id, amount: order.amount, currency: order.currency });
+  } catch (err) {
+    console.error('Bulk payment create error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// POST /api/gifting/verify-payment — verify Razorpay payment
+router.post('/verify-payment', async (req, res) => {
+  try {
+    const { enquiryId, razorpay_order_id, razorpay_payment_id, razorpay_signature, amount } = req.body;
+
+    // Verify signature
+    const body = razorpay_order_id + '|' + razorpay_payment_id;
+    const expectedSignature = crypto
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .update(body)
+      .digest('hex');
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.status(400).json({ success: false, message: 'Payment verification failed' });
+    }
+
+    // Update enquiry payment status
+    const enquiry = await GiftEnquiry.findByIdAndUpdate(
+      enquiryId,
+      {
+        paymentStatus:    'Paid',
+        razorpayPaymentId: razorpay_payment_id,
+        amountPaid:       parseFloat(amount) || 0,
+        status:           'In Progress',
+      },
+      { new: true }
+    );
+
+    if (!enquiry) return res.status(404).json({ success: false, message: 'Enquiry not found' });
+
+    // Notify admin of payment
+    try {
+      await transporter.sendMail({
+        from: `"Aloweda Bulk Purchase" <${process.env.EMAIL_USER}>`,
+        to:   process.env.EMAIL_USER,
+        subject: `✅ Bulk Purchase Payment Received — ₹${amount} from ${enquiry.senderName}`,
+        text:
+          `PAYMENT RECEIVED\n\n` +
+          `From: ${enquiry.senderName} | ${enquiry.senderEmail} | ${enquiry.senderPhone}\n` +
+          `Amount Paid: ₹${amount}\n` +
+          `Razorpay Payment ID: ${razorpay_payment_id}\n\n` +
+          `View in admin: https://aloweda.com/admin/gifting`,
+      });
+    } catch (mailErr) {
+      console.warn('Payment notification email failed:', mailErr.message);
+    }
+
+    res.json({ success: true, enquiry });
+  } catch (err) {
+    console.error('Bulk payment verify error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
 });
 
 // POST /api/gifting  — public, save enquiry + notify admin
@@ -88,7 +175,7 @@ router.post('/', async (req, res) => {
       console.warn('W3Forms notify failed (non-critical):', w3Err.message);
     }
 
-    res.status(201).json({ success: true, message: 'Gift enquiry submitted successfully', id: enquiry._id });
+    res.status(201).json({ success: true, message: 'Bulk purchase enquiry submitted successfully', id: enquiry._id, enquiryId: enquiry._id });
   } catch (err) {
     console.error('Gift enquiry error:', err);
     res.status(500).json({ success: false, message: 'Failed to submit enquiry' });

@@ -4,13 +4,11 @@ import Footer from '../Footer/Footer';
 import useSEO from '../utils/useSEO';
 import './Gifting.css';
 
-// ─── Replace with your Google Form embed URL if you have one ──────────────
-// To use a Google Form instead of the built-in form:
-// 1. Create a Google Form at forms.google.com
-// 2. Click "Send" → Embed → copy the src URL
-// 3. Set USE_GOOGLE_FORM = true and paste the URL below
 const USE_GOOGLE_FORM = false;
 const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform?embedded=true';
+
+const API_URL    = import.meta.env.VITE_API_URL    || 'http://localhost:5000';
+const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY_ID;
 
 const BUNDLE_OPTIONS = [
   { value: 'starter',   label: 'Starter Pack — 1 Product',          desc: 'Perfect for a single product bulk order' },
@@ -135,9 +133,8 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
     setSubmitting(true);
 
     try {
-      // Save to backend DB
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      await fetch(`${API_URL}/api/gifting`, {
+      // Step 1: Save enquiry to DB
+      const saveRes = await fetch(`${API_URL}/api/gifting`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -154,44 +151,114 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
           message:          form.message,
         }),
       });
-    } catch (err) {
-      console.warn('Backend save failed (non-critical):', err.message);
-    }
+      const saveData = await saveRes.json();
+      if (!saveData.success) throw new Error(saveData.message || 'Failed to save enquiry');
 
-    // Also notify W3Forms directly from frontend — aloweda1@gmail.com
-    try {
-      const productsText = form.selectedProducts.length > 0
-        ? form.selectedProducts.map(p => `${p.name} x${p.qty} @ ${p.price}`).join(', ')
-        : 'No specific products';
-      const w3payload = {
-        access_key: import.meta.env.VITE_WEB3FORMS_KEY || '77373879-b176-40a3-9a48-044db1356c39',
-        subject: `🎁 BULK PURCHASE ENQUIRY from ${form.senderName} — ${form.bundleSize}`,
-        name:    form.senderName,
-        email:   form.senderEmail,
-        message:
-          `BULK PURCHASE ENQUIRY\n\n` +
-          `From: ${form.senderName} | ${form.senderEmail} | ${form.senderPhone}\n` +
-          `Occasion: ${form.occasion || 'Not specified'}\n\n` +
-          `For: ${form.recipientName} | ${form.recipientPhone || 'N/A'}\n` +
-          `Delivery: ${form.deliveryDate || 'Not specified'}\n\n` +
-          `Bundle: ${form.bundleSize}\n` +
-          `Skin Concerns: ${form.skinConcerns.join(', ') || 'None'}\n\n` +
-          `Products: ${productsText}\n` +
-          `Total MRP: ₹${giftTotal.toLocaleString('en-IN')}\n\n` +
-          `Message: ${form.message || 'None'}`,
-        botcheck: '',
-      };
-      await fetch('https://api.web3forms.com/submit', {
+      const enquiryId = saveData.enquiryId || saveData.id;
+
+      // Step 2: Calculate invoice amount (same formula as invoice)
+      // MRP ÷ 1.18 → -40% → +18% GST (only if giftTotal >= 10000)
+      const mrpTotal     = giftTotal;
+      const baseExGst    = mrpTotal / 1.18;
+      const discounted   = mrpTotal >= 10000 ? baseExGst * 0.60 : baseExGst;
+      const grandTotal   = discounted * 1.18;
+      const payAmount    = Math.round(grandTotal * 100) / 100; // round to 2 decimals
+
+      // Step 3: Create Razorpay order
+      const rzpOrderRes = await fetch(`${API_URL}/api/gifting/create-payment`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(w3payload),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enquiryId, amount: payAmount }),
       });
-    } catch (w3Err) {
-      console.warn('W3Forms notify failed (non-critical):', w3Err.message);
-    }
+      const rzpOrderData = await rzpOrderRes.json();
+      if (!rzpOrderData.success) throw new Error(rzpOrderData.message || 'Failed to create payment');
 
-    setSubmitting(false);
-    setSubmitted(true);
+      // Step 4: Open Razorpay
+      const options = {
+        key:         RAZORPAY_KEY,
+        amount:      rzpOrderData.amount,
+        currency:    rzpOrderData.currency,
+        name:        'Aloweda',
+        description: `Bulk Purchase — ${form.bundleSize}`,
+        order_id:    rzpOrderData.orderId,
+        prefill: {
+          name:    form.senderName,
+          email:   form.senderEmail,
+          contact: form.senderPhone,
+        },
+        theme: { color: '#1f4d3d' },
+        handler: async (response) => {
+          // Step 5: Verify payment
+          try {
+            const verifyRes = await fetch(`${API_URL}/api/gifting/verify-payment`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                enquiryId,
+                razorpay_order_id:   response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature:  response.razorpay_signature,
+                amount:              payAmount,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              // Step 6: W3Forms notification
+              try {
+                const productsText = form.selectedProducts.length > 0
+                  ? form.selectedProducts.map(p => `${p.name} x${p.qty} @ ${p.price}`).join(', ')
+                  : 'No specific products';
+                await fetch('https://api.web3forms.com/submit', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                  body: JSON.stringify({
+                    access_key: import.meta.env.VITE_WEB3FORMS_KEY || '77373879-b176-40a3-9a48-044db1356c39',
+                    subject: `✅ Bulk Purchase PAID — ₹${payAmount} from ${form.senderName}`,
+                    name:    form.senderName,
+                    email:   form.senderEmail,
+                    message:
+                      `BULK PURCHASE PAID\n\n` +
+                      `From: ${form.senderName} | ${form.senderEmail} | ${form.senderPhone}\n` +
+                      `Amount Paid: ₹${payAmount}\n` +
+                      `Payment ID: ${response.razorpay_payment_id}\n\n` +
+                      `Bundle: ${form.bundleSize}\n` +
+                      `Products: ${productsText}\n` +
+                      `Total MRP: ₹${giftTotal.toLocaleString('en-IN')}`,
+                    botcheck: '',
+                  }),
+                });
+              } catch (_) {}
+              setSubmitting(false);
+              setSubmitted(true);
+            } else {
+              setSubmitting(false);
+              alert('⚠️ Payment verification failed. Please contact support.');
+            }
+          } catch (verifyErr) {
+            setSubmitting(false);
+            alert('⚠️ Payment verification error: ' + verifyErr.message);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+            alert('Payment cancelled. Your enquiry has been saved — you can complete payment later by contacting us.');
+          },
+        },
+      };
+
+      setSubmitting(false);
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        alert('❌ Payment failed: ' + resp.error.description);
+      });
+      rzp.open();
+
+    } catch (err) {
+      console.error('Bulk purchase submit error:', err);
+      setSubmitting(false);
+      alert('⚠️ Error: ' + err.message);
+    }
   };
 
   if (USE_GOOGLE_FORM) {
@@ -253,11 +320,11 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
       <section className="gf-form-section">
         {submitted ? (
           <div className="gf-success">
-            <div className="gf-success-icon">🎁</div>
-            <h2>Bulk Purchase Request Received!</h2>
+            <div className="gf-success-icon">✅</div>
+            <h2>Payment Received!</h2>
             <p>
-              Thanks, <strong>{form.senderName}</strong>! We've received your bulk purchase enquiry and will reach out to{' '}
-              <strong>{form.senderEmail}</strong> within 24 hours to confirm the bundle and arrange payment.
+              Thanks, <strong>{form.senderName}</strong>! Your bulk purchase payment has been received successfully.
+              We will process your order and reach out to <strong>{form.senderEmail}</strong> within 24 hours.
             </p>
             <button className="gf-btn" onClick={() => { setForm(EMPTY_FORM); setSubmitted(false); }}>
               Submit Another Request
@@ -457,7 +524,7 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
             </fieldset>
 
             <button className="gf-btn gf-btn--submit" type="submit" disabled={submitting}>
-              {submitting ? 'Submitting…' : 'Submit Bulk Purchase Enquiry'}
+              {submitting ? 'Processing...' : giftTotal > 0 ? `Pay & Submit — ₹${Math.round(giftTotal >= 10000 ? (giftTotal / 1.18 * 0.60 * 1.18) : (giftTotal / 1.18 * 1.18)).toLocaleString('en-IN')}` : 'Submit Bulk Purchase Enquiry'}
             </button>
 
             <p className="gf-privacy-note">
