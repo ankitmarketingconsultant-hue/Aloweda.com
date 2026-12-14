@@ -247,6 +247,18 @@ router.get('/orders/:id/invoice', auth, admin, async (req, res) => {
   }
 });
 
+// Delete order
+router.delete('/orders/:id', auth, admin, async (req, res) => {
+  try {
+    const order = await Order.findByIdAndDelete(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+    res.json({ success: true, message: 'Order deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting order:', error);
+    res.status(500).json({ success: false, message: 'Failed to delete order' });
+  }
+});
+
 // Get all orders for admin
 router.get('/orders', auth, admin, async (req, res) => {
   try {

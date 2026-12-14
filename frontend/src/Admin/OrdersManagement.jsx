@@ -64,10 +64,8 @@ const OrdersManagement = () => {
       const data = await response.json();
 
       if (data.success) {
-        // Update local state
-        setOrders(orders.map(o => 
-          o._id === orderId ? { ...o, status: newStatus, orderStatus: newStatus.charAt(0).toUpperCase() + newStatus.slice(1) } : o
-        ));
+        // Replace full order from API response so status stays in sync on refresh
+        setOrders(orders.map(o => o._id === orderId ? data.order : o));
         alert('Order status updated successfully!');
       } else {
         alert(data.message || 'Failed to update status');
@@ -90,6 +88,29 @@ const OrdersManagement = () => {
     setActionModal({ show: false, type: '', orderId: '' });
     setActionReason('');
     setRefundAmount('');
+  };
+
+  const handleDeleteOrder = async (orderId, orderIdDisplay) => {
+    if (!confirm(`Delete order ${orderIdDisplay} permanently? This cannot be undone.`)) return;
+    try {
+      setProcessing(true);
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/api/admin/orders/${orderId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) {
+        setOrders(orders.filter(o => o._id !== orderId));
+        alert('Order deleted successfully');
+      } else {
+        alert(data.message || 'Failed to delete order');
+      }
+    } catch (err) {
+      alert('Failed to delete order: ' + err.message);
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const handleAction = async () => {
@@ -427,15 +448,19 @@ const OrdersManagement = () => {
               <div className="order-actions">
                 <select
                   className="status-select"
-                  value={order.status}
+                  value={(order.orderStatus || order.status || 'pending').toLowerCase()}
                   onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                  disabled={processing || order.status === 'delivered'}
+                  disabled={processing}
                 >
                   <option value="pending">Pending</option>
                   <option value="confirmed">Confirmed</option>
+                  <option value="processing">Processing</option>
                   <option value="shipped">Shipped</option>
                   <option value="in transit">In Transit</option>
                   <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="refunded">Refunded</option>
+                  <option value="replaced">Replaced</option>
                 </select>
 
                 <button
@@ -468,6 +493,15 @@ const OrdersManagement = () => {
                   disabled={processing || order.status === 'replaced'}
                 >
                   🔄 Replace
+                </button>
+
+                <button
+                  className="action-btn"
+                  onClick={() => handleDeleteOrder(order._id, order.orderId)}
+                  disabled={processing}
+                  style={{ background: '#7f1d1d', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 12px', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}
+                >
+                  🗑️ Delete
                 </button>
               </div>
             </div>
