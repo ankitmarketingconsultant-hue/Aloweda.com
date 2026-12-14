@@ -349,14 +349,14 @@ router.put('/orders/:id/cancel', auth, admin, async (req, res) => {
       });
     }
 
-    if (order.status === 'delivered') {
+    if (order.orderStatus === 'Delivered') {
       return res.status(400).json({
         success: false,
         message: 'Cannot cancel delivered order'
       });
     }
 
-    order.status = 'cancelled';
+    order.orderStatus = 'Cancelled';
     order.cancellationReason = reason || 'Cancelled by admin';
     order.cancelledAt = Date.now();
     await order.save();
@@ -389,9 +389,9 @@ router.put('/orders/:id/refund', auth, admin, async (req, res) => {
       });
     }
 
-    order.status = 'refunded';
+    order.orderStatus = 'Refunded';
     order.refundReason = reason || 'Refunded by admin';
-    order.refundAmount = refundAmount || order.totalAmount;
+    order.refundAmount = refundAmount || order.pricing?.total || order.totalAmount;
     order.refundedAt = Date.now();
     await order.save();
 
@@ -423,7 +423,7 @@ router.put('/orders/:id/replace', auth, admin, async (req, res) => {
       });
     }
 
-    order.status = 'replaced';
+    order.orderStatus = 'Replaced';
     order.replacementReason = reason || 'Replaced by admin';
     order.replacedAt = Date.now();
     await order.save();

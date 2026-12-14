@@ -353,11 +353,11 @@ const OrdersManagement = () => {
                 <span 
                   className="status-badge"
                   style={{ 
-                    background: `${getStatusColor(order.status)}20`,
-                    color: getStatusColor(order.status)
+                    background: `${getStatusColor((order.orderStatus || order.status || '').toLowerCase())}20`,
+                    color: getStatusColor((order.orderStatus || order.status || '').toLowerCase())
                   }}
                 >
-                  {order.status?.toUpperCase()}
+                  {(order.orderStatus || order.status || '').toUpperCase()}
                 </span>
               </div>
 
