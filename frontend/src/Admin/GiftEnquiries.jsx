@@ -113,8 +113,8 @@ const GiftEnquiries = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>🎁 Gift & Bulk Enquiries</h2>
-          <p style={{ margin: 0, color: '#6b7280', fontSize: 14 }}>All gifting requests from the website</p>
+          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>📦 Bulk Purchase Enquiries</h2>
+          <p style={{ margin: 0, color: '#6b7280', fontSize: 14 }}>All bulk purchase requests from the website</p>
         </div>
         <button onClick={fetchEnquiries} style={{ padding: '8px 16px', background: '#1f4d3d', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
           🔄 Refresh

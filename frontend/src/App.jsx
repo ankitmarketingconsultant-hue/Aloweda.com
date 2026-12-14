@@ -933,7 +933,7 @@ function AppContent() {
           element={<Contact onNavigate={handleNavigate} onLoginClick={() => setShowLogin(true)} cartCount={cartCount} />}
         />
 
-        {/* Gifting Route */}
+        {/* Bulk Purchase Route */}
         <Route
           path="/gifting"
           element={<Gifting onNavigate={handleNavigate} onLoginClick={() => setShowLogin(true)} cartCount={cartCount} products={products} />}

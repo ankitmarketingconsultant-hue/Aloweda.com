@@ -13,10 +13,10 @@ const USE_GOOGLE_FORM = false;
 const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform?embedded=true';
 
 const BUNDLE_OPTIONS = [
-  { value: 'starter',   label: 'Starter Gift — 1 Product',          desc: 'Perfect for a thoughtful single product gift' },
-  { value: 'duo',       label: 'Duo Gift Set — 2 Products',          desc: 'A curated pair for morning & night care' },
-  { value: 'trio',      label: 'Trio Ritual — 3 Products',           desc: 'A complete mini skincare ritual' },
-  { value: 'signature', label: 'Signature Bundle — 4–5 Products',    desc: 'The full Aloweda experience' },
+  { value: 'starter',   label: 'Starter Pack — 1 Product',          desc: 'Perfect for a single product bulk order' },
+  { value: 'duo',       label: 'Duo Pack — 2 Products',          desc: 'A curated pair for your team or clients' },
+  { value: 'trio',      label: 'Trio Pack — 3 Products',           desc: 'A complete skincare pack' },
+  { value: 'signature', label: 'Signature Pack — 4–5 Products',    desc: 'The complete Aloweda range' },
   { value: 'custom',    label: 'Custom Bundle — You Choose',         desc: 'Handpick any combination of products' },
 ];
 
@@ -38,8 +38,8 @@ const EMPTY_FORM = {
 
 export default function Gifting({ onNavigate, onLoginClick, cartCount, products: productsProp }) {
   useSEO({
-    title: 'Skincare Gift Sets | Corporate & Personal Gifting | Aloweda',
-    description: 'Send Aloweda skincare as a gift. Personalised gift sets for birthdays, anniversaries, and corporate events. Natural, science-based skincare products.',
+    title: 'Bulk Purchase | Corporate & Business Orders | Aloweda',
+    description: 'Order Aloweda skincare in bulk. Minimum order Rs.10,000 for 40% discount. Science-based skincare for corporate and business orders.',
     canonical: '/gifting',
   })
   const [form, setForm]         = useState(EMPTY_FORM);
@@ -165,11 +165,11 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
         : 'No specific products';
       const w3payload = {
         access_key: import.meta.env.VITE_WEB3FORMS_KEY || '77373879-b176-40a3-9a48-044db1356c39',
-        subject: `🎁 Gift Enquiry from ${form.senderName} — ${form.bundleSize}`,
+        subject: `🎁 BULK PURCHASE ENQUIRY from ${form.senderName} — ${form.bundleSize}`,
         name:    form.senderName,
         email:   form.senderEmail,
         message:
-          `GIFT ENQUIRY\n\n` +
+          `BULK PURCHASE ENQUIRY\n\n` +
           `From: ${form.senderName} | ${form.senderEmail} | ${form.senderPhone}\n` +
           `Occasion: ${form.occasion || 'Not specified'}\n\n` +
           `For: ${form.recipientName} | ${form.recipientPhone || 'N/A'}\n` +
@@ -199,14 +199,14 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
       <div className="gf-page">
         <Navbar onNavigate={onNavigate} onLoginClick={onLoginClick} cartCount={cartCount} />
         <section className="gf-hero">
-          <span className="gf-eyebrow">Send a Gift</span>
-          <h1>Gift Aloweda</h1>
+          <span className="gf-eyebrow">Bulk Purchase</span>
+          <h1>Bulk Purchase</h1>
           <p>Give the gift of radiant, healthy skin to someone you love.</p>
         </section>
         <section className="gf-embed-wrap">
           <iframe
             src={GOOGLE_FORM_URL}
-            title="Aloweda Gift Enquiry Form"
+            title="Aloweda Bulk Purchase Form"
             className="gf-iframe"
             frameBorder="0"
             marginHeight="0"
@@ -226,9 +226,9 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
 
       {/* ── Hero ── */}
       <section className="gf-hero">
-        <span className="gf-eyebrow">🎁 Send a Gift</span>
-        <h1>Gift Aloweda</h1>
-        <p>Give the gift of radiant, healthy skin to someone you love. We'll hand-pack and deliver it beautifully.</p>
+        <span className="gf-eyebrow">🎁 Bulk Purchase</span>
+        <h1>Bulk Purchase</h1>
+        <p>Order Aloweda skincare products in bulk for your business, corporate events, or team. Minimum order Rs.10,000.</p>
       </section>
 
       {/* ── Why Gift Section ── */}
@@ -236,9 +236,9 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
         <div className="gf-why-grid">
           {[
             { icon: '🌿', title: 'Natural Ingredients',    desc: 'Ayurveda meets modern science — safe for all skin types.' },
-            { icon: '🎀', title: 'Gift-Ready Packaging',   desc: 'Beautifully presented with a handwritten card.' },
+            { icon: '🎀', title: 'Quality Packaging',   desc: 'Carefully packed and delivered to your doorstep.' },
             { icon: '🚚', title: 'Pan-India Delivery',     desc: 'Delivered straight to their door, hassle-free.' },
-            { icon: '✉️', title: 'Personal Message',       desc: 'Add your own words to make it extra special.' },
+            { icon: '✉️', title: 'Custom Requirements',       desc: 'Share any specific requirements for your bulk order.' },
           ].map(({ icon, title, desc }) => (
             <div key={title} className="gf-why-card">
               <span className="gf-why-icon">{icon}</span>
@@ -254,9 +254,9 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
         {submitted ? (
           <div className="gf-success">
             <div className="gf-success-icon">🎁</div>
-            <h2>Gift Request Received!</h2>
+            <h2>Bulk Purchase Request Received!</h2>
             <p>
-              Thanks, <strong>{form.senderName}</strong>! We've received your gifting enquiry and will reach out to{' '}
+              Thanks, <strong>{form.senderName}</strong>! We've received your bulk purchase enquiry and will reach out to{' '}
               <strong>{form.senderEmail}</strong> within 24 hours to confirm the bundle and arrange payment.
             </p>
             <button className="gf-btn" onClick={() => { setForm(EMPTY_FORM); setSubmitted(false); }}>
@@ -265,8 +265,8 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
           </div>
         ) : (
           <form className="gf-form" onSubmit={handleSubmit} noValidate>
-            <h2 className="gf-form-title">Gift Enquiry Form</h2>
-            <p className="gf-form-sub">Fill in the details below and our team will get in touch to finalise your gift.</p>
+            <h2 className="gf-form-title">Bulk Purchase Form</h2>
+            <p className="gf-form-sub">Fill in the details below and our team will get in touch to finalise your bulk order.</p>
 
             {/* ─ Sender Info ─ */}
             <fieldset className="gf-fieldset">
@@ -448,20 +448,20 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
               </div>
             </fieldset>
 
-            {/* ─ Personal Message ─ */}
+            {/* ─ Custom Requirements ─ */}
             <fieldset className="gf-fieldset">
-              <legend className="gf-legend">Personal Message (optional)</legend>
+              <legend className="gf-legend">Custom Requirements (optional)</legend>
               <textarea className="gf-textarea" rows={3}
                 placeholder="Write something heartfelt for the gift card…"
                 value={form.message} onChange={(e) => set('message', e.target.value)} />
             </fieldset>
 
             <button className="gf-btn gf-btn--submit" type="submit" disabled={submitting}>
-              {submitting ? 'Submitting…' : 'Submit Gift Enquiry'}
+              {submitting ? 'Submitting…' : 'Submit Bulk Purchase Enquiry'}
             </button>
 
             <p className="gf-privacy-note">
-              🔒 Your details are safe with us and will only be used to fulfil your gift enquiry.
+              🔒 Your details are safe with us and will only be used to fulfil your BULK PURCHASE ENQUIRY.
             </p>
           </form>
         )}
@@ -471,4 +471,7 @@ export default function Gifting({ onNavigate, onLoginClick, cartCount, products:
     </div>
   );
 }
+
+
+
 
