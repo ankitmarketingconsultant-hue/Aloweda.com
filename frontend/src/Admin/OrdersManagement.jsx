@@ -251,16 +251,17 @@ const OrdersManagement = () => {
       order.customerInfo?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order._id?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
+    const matchesStatus = filterStatus === 'all' || 
+      (order.orderStatus || order.status || '').toLowerCase() === filterStatus.toLowerCase();
     
     return matchesSearch && matchesStatus;
   });
 
   const orderStats = {
     total: orders.length,
-    pending: orders.filter(o => o.status === 'pending').length,
-    delivered: orders.filter(o => o.status === 'delivered').length,
-    cancelled: orders.filter(o => o.status === 'cancelled').length,
+    pending:   orders.filter(o => (o.orderStatus || o.status || '').toLowerCase() === 'pending').length,
+    delivered: orders.filter(o => (o.orderStatus || o.status || '').toLowerCase() === 'delivered').length,
+    cancelled: orders.filter(o => (o.orderStatus || o.status || '').toLowerCase() === 'cancelled').length,
   };
 
   if (loading) {
@@ -474,7 +475,7 @@ const OrdersManagement = () => {
                 <button
                   className="action-btn cancel-btn"
                   onClick={() => openActionModal('cancel', order._id)}
-                  disabled={processing || order.status === 'delivered' || order.status === 'cancelled'}
+                  disabled={processing || ['delivered','cancelled'].includes((order.orderStatus||order.status||'').toLowerCase())}
                 >
                   ❌ Cancel
                 </button>
@@ -482,7 +483,7 @@ const OrdersManagement = () => {
                 <button
                   className="action-btn refund-btn"
                   onClick={() => openActionModal('refund', order._id)}
-                  disabled={processing || order.status === 'refunded'}
+                  disabled={processing || (order.orderStatus||order.status||'').toLowerCase() === 'refunded'}
                 >
                   💰 Refund
                 </button>
@@ -490,7 +491,7 @@ const OrdersManagement = () => {
                 <button
                   className="action-btn replace-btn"
                   onClick={() => openActionModal('replace', order._id)}
-                  disabled={processing || order.status === 'replaced'}
+                  disabled={processing || (order.orderStatus||order.status||'').toLowerCase() === 'replaced'}
                 >
                   🔄 Replace
                 </button>
